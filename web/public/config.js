@@ -1,4 +1,4 @@
-// PeopleStore — API bridge
+// TYPOON — API bridge
 const API_URL = window.PEOPLESTORE_API_URL || '';
 
 const SAVED_KEY = 'ps_saved_apps';
@@ -38,7 +38,7 @@ function updateAuthStatus() {
 }
 
 async function api(path, options = {}) {
-  if (!API_URL) throw new Error('PeopleStore backend is not connected yet.');
+  if (!API_URL) throw new Error('TYPOON backend is not connected yet.');
   const headers = { ...(options.headers || {}) };
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';

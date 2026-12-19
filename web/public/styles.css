@@ -533,3 +533,127 @@ body {
   .card, .tray-card, .singularity { transition: none; }
   .card { transform: none; }
 }
+
+/* TYPOON — Beyond the Gatekeepers */
+:root {
+  --bg: #050711;
+  --panel: rgba(12, 16, 29, .76);
+  --panel-solid: #0c1020;
+  --line: rgba(150, 180, 255, .13);
+  --line-top: rgba(190, 215, 255, .28);
+  --text: #f4f7ff;
+  --muted: #8995ad;
+  --accent: #b8c9ff;
+  --accent-2: #35e5ff;
+  --ok: #64f5c2;
+}
+body {
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(67, 40, 150, .22), transparent 42%),
+    radial-gradient(ellipse at 10% 75%, rgba(0, 174, 220, .12), transparent 42%),
+    #050711;
+}
+.gargantua {
+  opacity: .55;
+  background:
+    radial-gradient(ellipse at 72% 55%, rgba(68, 42, 160, .5), transparent 58%),
+    radial-gradient(ellipse at 68% 58%, #02030a 0%, transparent 30%),
+    radial-gradient(ellipse at 65% 65%, rgba(0, 205, 255, .2), transparent 65%);
+}
+.brand-mark {
+  border-radius: 10px;
+  background: linear-gradient(145deg, #eafaff, #36dfff 42%, #6246d9 78%, #090d20);
+  box-shadow: 0 0 22px rgba(53, 229, 255, .35);
+  transform: rotate(45deg);
+}
+.brand-text {
+  letter-spacing: .2em;
+  text-shadow: 0 0 22px rgba(53, 229, 255, .2);
+}
+.brand-text span { color: var(--accent-2); }
+.hero-tag { color: var(--accent-2); }
+.hero h1 em {
+  background: linear-gradient(100deg, #fff, #8deeff 45%, #b8a1ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.search-deck input:focus,
+.search-deck select:focus {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px rgba(53, 229, 255, .12), 0 0 24px rgba(53, 229, 255, .08);
+}
+.nav a:hover, .nav a.active {
+  border-color: rgba(53, 229, 255, .3);
+  background: rgba(53, 229, 255, .07);
+}
+.status-pill { border-color: rgba(53, 229, 255, .2); }
+@media (max-width: 600px) {
+  .topbar { gap: 12px; }
+  .brand { margin-right: auto; }
+  .nav { order: 3; flex-basis: 100%; }
+  .status-pill { font-size: .58rem; }
+  .hero { padding-top: 12px; }
+}
+
+/* TYPOON — Beyond the Gatekeepers */
+:root {
+  --bg: #050711;
+  --panel: rgba(12, 16, 29, .76);
+  --panel-solid: #0c1020;
+  --line: rgba(150, 180, 255, .13);
+  --line-top: rgba(190, 215, 255, .28);
+  --text: #f4f7ff;
+  --muted: #8995ad;
+  --accent: #b8c9ff;
+  --accent-2: #35e5ff;
+  --ok: #64f5c2;
+}
+body {
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(67, 40, 150, .22), transparent 42%),
+    radial-gradient(ellipse at 10% 75%, rgba(0, 174, 220, .12), transparent 42%),
+    #050711;
+}
+.gargantua {
+  opacity: .55;
+  background:
+    radial-gradient(ellipse at 72% 55%, rgba(68, 42, 160, .5), transparent 58%),
+    radial-gradient(ellipse at 68% 58%, #02030a 0%, transparent 30%),
+    radial-gradient(ellipse at 65% 65%, rgba(0, 205, 255, .2), transparent 65%);
+}
+.brand-mark {
+  border-radius: 10px;
+  background: linear-gradient(145deg, #eafaff, #36dfff 42%, #6246d9 78%, #090d20);
+  box-shadow: 0 0 22px rgba(53, 229, 255, .35);
+  transform: rotate(45deg);
+}
+.brand-text {
+  letter-spacing: .2em;
+  text-shadow: 0 0 22px rgba(53, 229, 255, .2);
+}
+.brand-text span { color: var(--accent-2); }
+.hero-tag { color: var(--accent-2); }
+.hero h1 em {
+  background: linear-gradient(100deg, #fff, #8deeff 45%, #b8a1ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.search-deck input:focus,
+.search-deck select:focus {
+  border-color: var(--accent-2);
+  box-shadow: 0 0 0 2px rgba(53, 229, 255, .12), 0 0 24px rgba(53, 229, 255, .08);
+}
+.nav a:hover, .nav a.active {
+  border-color: rgba(53, 229, 255, .3);
+  background: rgba(53, 229, 255, .07);
+}
+.status-pill { border-color: rgba(53, 229, 255, .2); }
+@media (max-width: 600px) {
+  .topbar { gap: 12px; }
+  .brand { margin-right: auto; }
+  .nav { order: 3; flex-basis: 100%; }
+  .status-pill { font-size: .58rem; }
+  .hero { padding-top: 12px; }
+}
