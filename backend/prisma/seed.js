@@ -4,54 +4,32 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  const hash = await bcrypt.hash('changeme', 10);
+  const email = process.env.SEED_ADMIN_EMAIL;
+  const password = process.env.SEED_ADMIN_PASSWORD;
+
+  if (!email || !password || password.length < 16) {
+    throw new Error('Set SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD (at least 16 characters).');
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
 
   const admin = await prisma.user.upsert({
-    where: { email: 'admin@peoplestore.local' },
-    update: {},
+    where: { email },
+    update: { passwordHash, role: 'ADMIN' },
     create: {
-      email: 'admin@peoplestore.local',
-      passwordHash: hash,
-      name: 'Admin',
+      email,
+      passwordHash,
+      name: 'PeopleStore Admin',
       role: 'ADMIN',
     },
   });
 
-  const devHash = await bcrypt.hash('developer', 10);
-  const dev = await prisma.user.upsert({
-    where: { email: 'dev@peoplestore.local' },
-    update: {},
-    create: {
-      email: 'dev@peoplestore.local',
-      passwordHash: devHash,
-      name: 'Demo Developer',
-      role: 'DEVELOPER',
-    },
-  });
-
-  const count = await prisma.app.count();
-  if (count === 0) {
-    await prisma.app.create({
-      data: {
-        name: 'Hello PeopleStore',
-        slug: 'hello-peoplestore',
-        description: 'Sample approved app so the store is not empty on first run.',
-        category: 'Tools',
-        version: '1.0.0',
-        packageName: 'com.peoplestore.hello',
-        status: 'APPROVED',
-        developerId: dev.id,
-      },
-    });
-  }
-
-  console.log('Seeded admin:', admin.email);
-  console.log('Seeded developer:', dev.email);
+  console.log('Admin account configured:', admin.email);
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
+  .catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
   })
   .finally(() => prisma.$disconnect());

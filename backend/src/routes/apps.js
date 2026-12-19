@@ -80,7 +80,7 @@ router.post('/', requireAuth, requireRole('DEVELOPER', 'ADMIN'), async (req, res
     const body = createSchema.parse(req.body);
     let slug = slugify(body.name);
     const existing = await prisma.app.findUnique({ where: { slug } });
-    if (existing) slug = `\( {slug}- \){uuid().slice(0, 6)}`;
+    if (existing) slug = `${slug}-${uuid().slice(0, 6)}`;
 
     const app = await prisma.app.create({
       data: {
@@ -110,7 +110,7 @@ router.post(
       }
       if (!req.file) return res.status(400).json({ error: 'APK file required' });
 
-      const objectName = `\( {app.id}/ \){app.version || '1.0.0'}-${uuid()}.apk`;
+      const objectName = `${app.id}/${app.version || '1.0.0'}-${uuid()}.apk`;
       await uploadApk(objectName, req.file.buffer, req.file.size);
 
       const updated = await prisma.app.update({

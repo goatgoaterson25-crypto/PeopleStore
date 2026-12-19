@@ -4,8 +4,17 @@ import path from 'path';
 const UPLOAD_DIR = process.env.UPLOAD_DIR || '/data/apks';
 
 function safeJoin(objectName) {
-  const cleaned = String(objectName).replace(/\.\./g, '').replace(/^\/+/, '');
-  return path.join(UPLOAD_DIR, cleaned);
+  const root = path.resolve(UPLOAD_DIR);
+  const name = String(objectName);
+  if (!name || name.includes('\\') || path.isAbsolute(name)) {
+    throw new Error('Invalid APK storage path');
+  }
+  const dest = path.resolve(root, name);
+  const relative = path.relative(root, dest);
+  if (!relative || relative === '..' || relative.startsWith(`..${path.sep}`)) {
+    throw new Error('Invalid APK storage path');
+  }
+  return dest;
 }
 
 export async function ensureBucket() {
@@ -16,7 +25,7 @@ export async function ensureBucket() {
 export async function uploadApk(objectName, buffer, size) {
   const dest = safeJoin(objectName);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.writeFileSync(dest, buffer);
+  fs.writeFileSync(dest, buffer, { flag: 'wx' });
   console.log('Stored APK', dest, size, 'bytes');
   return objectName;
 }
