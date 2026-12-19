@@ -1,7 +1,9 @@
 // PeopleStore — API bridge
 const API_URL =
-  window.NEXT_PUBLIC_API_URL ||
-  'https://peoplestore-production.up.railway.app';
+  window.PEOPLESTORE_API_URL ||
+  (['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:4000'
+    : 'https://peoplestore-production.up.railway.app');
 
 const SAVED_KEY = 'ps_saved_apps';
 

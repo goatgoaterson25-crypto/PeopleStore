@@ -6,3 +6,5 @@ backend/.env
 *.apk
 *.aab
 *.keystore
+.env.*
+!.env.example
