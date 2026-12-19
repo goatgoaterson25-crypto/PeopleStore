@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'web/public/**'
-      - 'build-apk.yml'
+      - '.github/workflows/android-apk.yml'
   workflow_dispatch:
 
 permissions:
