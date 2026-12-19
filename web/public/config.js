@@ -1,9 +1,5 @@
 // PeopleStore — API bridge
-const API_URL =
-  window.PEOPLESTORE_API_URL ||
-  (['localhost', '127.0.0.1'].includes(window.location.hostname)
-    ? 'http://localhost:4000'
-    : 'https://peoplestore-production.up.railway.app');
+const API_URL = window.PEOPLESTORE_API_URL || '';
 
 const SAVED_KEY = 'ps_saved_apps';
 
@@ -42,6 +38,7 @@ function updateAuthStatus() {
 }
 
 async function api(path, options = {}) {
+  if (!API_URL) throw new Error('PeopleStore backend is not connected yet.');
   const headers = { ...(options.headers || {}) };
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
