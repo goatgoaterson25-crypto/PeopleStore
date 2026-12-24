@@ -1,5 +1,5 @@
 // TYPOON — API bridge
-const API_URL = window.PEOPLESTORE_API_URL || '';
+const API_URL = window.PEOPLESTORE_API_URL || 'https://typoon-api.vercel.app';
 
 const SAVED_KEY = 'ps_saved_apps';
 
