@@ -2,9 +2,9 @@ import jwt from 'jsonwebtoken';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
-const secret = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? '' : 'dev-secret');
-if (process.env.NODE_ENV === 'production' && secret.length < 32) {
-  throw new Error('Production requires JWT_SECRET to be at least 32 characters');
+const secret = process.env.JWT_SECRET;
+if (!secret || secret.length < 32) {
+  throw new Error('JWT_SECRET must be set and at least 32 characters');
 }
 
 export function signToken(user) {

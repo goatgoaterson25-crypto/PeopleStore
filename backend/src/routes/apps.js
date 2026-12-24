@@ -109,6 +109,9 @@ router.post(
         return res.status(403).json({ error: 'Not your app' });
       }
       if (!req.file) return res.status(400).json({ error: 'APK file required' });
+      const buf = req.file.buffer;
+      const isZip = buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+      if (!isZip || !buf.includes('AndroidManifest.xml')) return res.status(400).json({ error: 'Invalid APK file' });
 
       const objectName = `${app.id}/${app.version || '1.0.0'}-${uuid()}.apk`;
       await uploadApk(objectName, req.file.buffer, req.file.size);
