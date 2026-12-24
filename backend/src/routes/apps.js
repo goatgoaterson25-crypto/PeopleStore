@@ -73,6 +73,9 @@ const createSchema = z.object({
   category: z.string().min(2),
   version: z.string().min(1),
   packageName: z.string().optional(),
+  iconUrl: z.string().max(100000)
+    .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/)
+    .optional(),
 });
 
 router.post('/', requireAuth, requireRole('DEVELOPER', 'ADMIN'), async (req, res, next) => {

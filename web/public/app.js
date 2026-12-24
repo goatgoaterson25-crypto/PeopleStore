@@ -49,7 +49,12 @@ function cardHtml(a) {
         <span class="badge">${escapeHtml(a.category || 'GEN')}</span>
         <span class="ver">v${escapeHtml(a.version)}</span>
       </div>
-      <h3>${escapeHtml(a.name)}</h3>
+      <div style="display:flex;align-items:center;gap:12px;margin:12px 0">
+        ${a.iconUrl && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(a.iconUrl)
+          ? `<img src="${escapeHtml(a.iconUrl)}" alt="" style="width:56px;height:56px;object-fit:contain;border-radius:14px">`
+          : ''}
+        <h3>${escapeHtml(a.name)}</h3>
+      </div>
       <p class="desc">${escapeHtml(a.description)}</p>
       <div class="card-foot">
         <span class="meta-line">${a.downloads || 0} DL · ${escapeHtml((a.developer && a.developer.name) || 'UNKNOWN')}</span>

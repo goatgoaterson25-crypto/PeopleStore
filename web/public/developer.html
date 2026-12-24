@@ -55,35 +55,91 @@
       </form>
     </div>
 
-    <section style="margin-top:36px">
-      <h2 style="font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:12px">Create app</h2>
-      <form class="form glass" id="create-form" style="max-width:480px">
-        <label>Name</label>
-        <input name="name" required placeholder="Signal Prism" />
-        <label>Description</label>
-        <textarea name="description" rows="3" required></textarea>
-        <label>Category</label>
-        <select name="category">
-          <option>Tools</option>
-          <option>Games</option>
-          <option>Productivity</option>
-          <option>Social</option>
-          <option>Education</option>
-        </select>
-        <label>Version</label>
-        <input name="version" value="1.0.0" required />
-        <label>Package name</label>
-        <input name="packageName" placeholder="com.example.app" />
-        <button class="btn primary" type="submit">Create listing</button>
-        <div id="create-msg"></div>
+
+    <section class="studio">
+      <div class="studio-heading">
+        <span class="studio-kicker">DEVELOPER STUDIO</span>
+        <h2>Publish an app</h2>
+        <p class="muted">Prepare your release, preview your store card, and submit for review.</p>
+      </div>
+
+      <form id="create-form" class="studio-panel">
+        <div class="studio-step">
+          <span class="studio-num">01</span>
+          <div>
+            <h3>Release package</h3>
+            <p class="muted">Choose the Android APK you want to publish.</p>
+            <label class="file-zone">
+              <strong>Select APK</strong>
+              <input id="apk-file" type="file"
+                accept=".apk,application/vnd.android.package-archive" required>
+            </label>
+            <p id="apk-info" class="muted">No APK selected</p>
+          </div>
+        </div>
+
+        <div class="studio-step">
+          <span class="studio-num">02</span>
+          <div>
+            <h3>App identity</h3>
+            <label class="file-zone">
+              <strong>Choose app icon</strong>
+              <input id="icon-file" type="file" accept="image/png,image/jpeg,image/webp" required>
+            </label>
+            <p class="muted">PNG, JPEG or WebP. Your icon is resized for the store.</p>
+
+            <label>App name</label>
+            <input name="name" minlength="2" required placeholder="Your app name">
+
+            <label>Description</label>
+            <textarea name="description" rows="4" minlength="10" required
+              placeholder="Describe what your app does (at least 10 characters)."></textarea>
+
+            <label>Category</label>
+            <select name="category">
+              <option>Tools</option>
+              <option>Games</option>
+              <option>Productivity</option>
+              <option>Social</option>
+              <option>Education</option>
+            </select>
+
+            <label>Version</label>
+            <input name="version" value="1.0.0" required>
+
+            <label>Package name (optional)</label>
+            <input name="packageName" placeholder="com.example.app">
+          </div>
+        </div>
+
+        <div class="studio-step">
+          <span class="studio-num">03</span>
+          <div>
+            <h3>Store preview</h3>
+            <div class="studio-preview">
+              <div id="preview-icon" class="studio-icon">T</div>
+              <div>
+                <strong id="preview-name">Your app name</strong>
+                <p id="preview-meta" class="muted">Tools · v1.0.0</p>
+              </div>
+              <p id="preview-desc" class="muted">Your app description appears here.</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="submit-app" class="btn primary" type="submit">Submit for review</button>
+        <p id="create-msg" role="status" aria-live="polite"></p>
       </form>
     </section>
 
-    <section style="margin-top:36px">
-      <div class="row" style="align-items:center;margin-bottom:12px">
-        <h2 style="font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase">My apps</h2>
-        <button type="button" class="btn ghost" id="refresh-apps">Refresh</button>
-        <button type="button" class="btn ghost" id="logout-btn">Log out</button>
+    <section class="studio">
+      <div class="studio-heading">
+        <span class="studio-kicker">RELEASE LIBRARY</span>
+        <h2>My apps</h2>
+        <div class="studio-actions">
+          <button type="button" class="btn ghost" id="refresh-apps">Refresh</button>
+          <button type="button" class="btn ghost" id="logout-btn">Log out</button>
+        </div>
       </div>
       <div id="my-apps"></div>
     </section>
@@ -139,66 +195,183 @@
       }
     }
 
-    async function createApp(e) {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const msg = document.getElementById('create-msg');
-      try {
-        await api('/apps', {
-          method: 'POST',
-          body: JSON.stringify({
-            name: fd.get('name'),
-            description: fd.get('description'),
-            category: fd.get('category'),
-            version: fd.get('version'),
-            packageName: fd.get('packageName') || undefined,
-          }),
-        });
-        msg.className = 'success';
-        msg.textContent = 'Listing created';
-        e.target.reset();
-        loadMyApps();
-      } catch (err) {
-        msg.className = 'error';
-        msg.textContent = err.message;
-      }
+
+    const form = document.getElementById('create-form');
+    const apkInput = document.getElementById('apk-file');
+    const iconInput = document.getElementById('icon-file');
+    const msg = document.getElementById('create-msg');
+    const submit = document.getElementById('submit-app');
+    let iconData = '';
+    let draftId = null;
+    let draftSignature = '';
+    let iconLoading = false;
+
+    function message(text, cls = 'muted') {
+      msg.className = cls;
+      msg.textContent = text;
     }
 
-    async function uploadApk(appId, input) {
-      const file = input.files[0];
-      if (!file) return;
-      const body = new FormData();
-      body.append('apk', file);
+    function iconNode(url, name) {
+      const el = document.createElement('div');
+      el.className = 'studio-icon';
+      if (url && /^data:image\/(png|jpeg|webp);base64,/.test(url)) {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = '';
+        el.appendChild(img);
+      } else {
+        el.textContent = (name || 'T').slice(0, 1).toUpperCase();
+      }
+      return el;
+    }
+
+    function preview() {
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const desc = String(fd.get('description') || '').trim();
+      document.getElementById('preview-name').textContent = name || 'Your app name';
+      document.getElementById('preview-meta').textContent =
+        (fd.get('category') || 'Tools') + ' · v' + (fd.get('version') || '1.0.0');
+      document.getElementById('preview-desc').textContent =
+        desc || 'Your app description appears here.';
+      const old = document.getElementById('preview-icon');
+      const next = iconNode(iconData, name);
+      next.id = 'preview-icon';
+      old.replaceWith(next);
+    }
+
+    form.addEventListener('input', preview);
+    apkInput.addEventListener('change', () => {
+      const f = apkInput.files[0];
+      document.getElementById('apk-info').textContent = f
+        ? f.name + ' · ' + (f.size / 1048576).toFixed(2) + ' MB'
+        : 'No APK selected';
+    });
+
+    iconInput.addEventListener('change', async () => {
+      const f = iconInput.files[0];
+      iconData = '';
+      if (!f) { preview(); return; }
+      iconLoading = true;
+      submit.disabled = true;
       try {
-        await api('/apps/' + appId + '/upload', { method: 'POST', body });
-        alert('Uploaded — pending admin review (if storage is configured)');
-        loadMyApps();
+        const bitmap = await createImageBitmap(f);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.min(128 / bitmap.width, 128 / bitmap.height);
+        const w = bitmap.width * scale, h = bitmap.height * scale;
+        ctx.drawImage(bitmap, (128-w)/2, (128-h)/2, w, h);
+        bitmap.close();
+        iconData = canvas.toDataURL('image/png');
+        if (iconData.length > 100000) throw new Error('Icon is too large.');
+        message('');
+      } catch (e) {
+        iconData = '';
+        iconInput.value = '';
+        message('Could not read icon: ' + e.message, 'error');
+      } finally {
+        iconLoading = false;
+        submit.disabled = false;
+        preview();
+      }
+    });
+
+    async function createApp(e) {
+      e.preventDefault();
+      if (!getToken()) {
+        message('Sign in as a developer first.', 'error');
+        return;
+      }
+      const file = apkInput.files[0];
+      if (!file || !iconData || iconLoading) {
+        message('Select an APK and app icon first.', 'error');
+        return;
+      }
+      if (!file.name.toLowerCase().endsWith('.apk') ||
+          file.size > 100 * 1024 * 1024) {
+        message('Choose an APK no larger than 100 MB.', 'error');
+        return;
+      }
+      const fd = new FormData(form);
+      const payload = {
+        name: String(fd.get('name')).trim(),
+        description: String(fd.get('description')).trim(),
+        category: fd.get('category'),
+        version: String(fd.get('version')).trim(),
+        packageName: String(fd.get('packageName') || '').trim() || undefined,
+        iconUrl: iconData
+      };
+      const signature = JSON.stringify(payload);
+      if (draftId && draftSignature !== signature) {
+        message('A draft already exists for the previous details. Restore those details to retry, or refresh to start a new submission.', 'error');
+        return;
+      }
+      submit.disabled = true;
+      try {
+        if (!draftId) {
+          message('Creating listing…');
+          const app = await api('/apps', {
+            method: 'POST', body: JSON.stringify(payload)
+          });
+          draftId = app.id;
+          draftSignature = signature;
+        }
+        message('Uploading APK… keep this page open.');
+        const body = new FormData();
+        body.append('apk', file);
+        await api('/apps/' + encodeURIComponent(draftId) + '/upload', {
+          method: 'POST', body
+        });
+        draftId = null;
+        draftSignature = '';
+        iconData = '';
+        form.reset();
+        document.getElementById('apk-info').textContent = 'No APK selected';
+        preview();
+        message('Submitted successfully. Pending admin review.', 'success');
+        await loadMyApps();
       } catch (err) {
-        alert(err.message);
+        message((draftId ? 'Listing saved. Retry the upload. ' : '') + err.message, 'error');
+        await loadMyApps();
+      } finally {
+        submit.disabled = false;
       }
     }
 
     async function loadMyApps() {
       const el = document.getElementById('my-apps');
+      el.replaceChildren();
       if (!getToken()) {
-        el.innerHTML = '<p class="muted">Sign in to see your apps.</p>';
+        el.textContent = 'Sign in to see your apps.';
         return;
       }
+      el.textContent = 'Loading releases…';
       try {
         const apps = await api('/apps/me/list');
+        el.replaceChildren();
         if (!apps.length) {
-          el.innerHTML = '<p class="muted">No apps yet.</p>';
+          el.textContent = 'No apps yet. Start your first submission above.';
           return;
         }
-        el.innerHTML = `<table class="table"><thead><tr><th>Name</th><th>Ver</th><th>Status</th><th>APK</th></tr></thead><tbody>
-          ${apps.map((a) => `<tr>
-            <td>${a.name}</td><td>${a.version}</td>
-            <td>${a.status}</td>
-            <td><input type="file" accept=".apk" onchange="uploadApk('${a.id}', this)" /></td>
-          </tr>`).join('')}
-        </tbody></table>`;
+        for (const a of apps) {
+          const card = document.createElement('article');
+          card.className = 'studio-release';
+          const info = document.createElement('div');
+          const title = document.createElement('strong');
+          title.textContent = a.name;
+          const meta = document.createElement('p');
+          meta.className = 'muted';
+          meta.textContent = (a.category || '') + ' · v' + a.version;
+          info.append(title, meta);
+          const status = document.createElement('span');
+          status.className = 'studio-status';
+          status.textContent = a.status;
+          card.append(iconNode(a.iconUrl, a.name), info, status);
+          el.appendChild(card);
+        }
       } catch (err) {
-        el.innerHTML = '<p class="error">' + err.message + '</p>';
+        el.textContent = err.message;
       }
     }
 
@@ -210,7 +383,7 @@
       clearAuth();
       loadMyApps();
     });
-    if (getToken()) loadMyApps();
+    preview();\n    loadMyApps();
   </script>
 </body>
 </html>
