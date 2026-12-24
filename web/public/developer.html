@@ -28,7 +28,7 @@
     </header>
 
     <h1 style="font-size:1.5rem;margin-bottom:8px">Developer console</h1>
-    <p class="muted" style="margin-bottom:24px">Sign in, create a listing, upload an APK (storage optional on free tier).</p>
+    <p class="muted" style="margin-bottom:24px">Sign in, prepare your release, upload directly to secure storage, and submit for review.</p>
 
     <div class="row">
       <form class="form glass" id="login-form">
@@ -283,16 +283,18 @@
         message('Sign in as a developer first.', 'error');
         return;
       }
+
       const file = apkInput.files[0];
       if (!file || !iconData || iconLoading) {
         message('Select an APK and app icon first.', 'error');
         return;
       }
       if (!file.name.toLowerCase().endsWith('.apk') ||
-          file.size > 100 * 1024 * 1024) {
+          file.size < 1 || file.size > 100 * 1024 * 1024) {
         message('Choose an APK no larger than 100 MB.', 'error');
         return;
       }
+
       const fd = new FormData(form);
       const payload = {
         name: String(fd.get('name')).trim(),
@@ -303,36 +305,62 @@
         iconUrl: iconData
       };
       const signature = JSON.stringify(payload);
+
       if (draftId && draftSignature !== signature) {
         message('A draft already exists for the previous details. Restore those details to retry, or refresh to start a new submission.', 'error');
         return;
       }
+
       submit.disabled = true;
       try {
         if (!draftId) {
-          message('Creating listing…');
+          message('Creating your app listing…');
           const app = await api('/apps', {
-            method: 'POST', body: JSON.stringify(payload)
+            method: 'POST',
+            body: JSON.stringify(payload)
           });
           draftId = app.id;
           draftSignature = signature;
         }
-        message('Uploading APK… keep this page open.');
-        const body = new FormData();
-        body.append('apk', file);
-        await api('/apps/' + encodeURIComponent(draftId) + '/upload', {
-          method: 'POST', body
+
+        message('Preparing secure upload…');
+        const ticket = await api('/apps/' + encodeURIComponent(draftId) + '/upload-url', {
+          method: 'POST',
+          body: JSON.stringify({ size: file.size })
         });
+
+        message('Uploading APK directly to secure storage…');
+        const uploaded = await fetch(ticket.uploadUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': ticket.contentType },
+          body: file
+        });
+
+        if (!uploaded.ok) {
+          const detail = await uploaded.text().catch(() => '');
+          throw new Error('Storage upload failed (' + uploaded.status + '). ' + detail.slice(0, 180));
+        }
+
+        message('Verifying APK and submitting for review…');
+        await api('/apps/' + encodeURIComponent(draftId) + '/upload-complete', {
+          method: 'POST',
+          body: JSON.stringify({ pathname: ticket.pathname })
+        });
+
         draftId = null;
         draftSignature = '';
         iconData = '';
         form.reset();
         document.getElementById('apk-info').textContent = 'No APK selected';
         preview();
-        message('Submitted successfully. Pending admin review.', 'success');
+        message('Release submitted. Your complete app is now in My Apps and pending review.', 'success');
         await loadMyApps();
       } catch (err) {
-        message((draftId ? 'Listing saved. Retry the upload. ' : '') + err.message, 'error');
+        message(
+          (draftId ? 'Your listing is saved. You can retry the upload. ' : '') +
+          err.message,
+          'error'
+        );
         await loadMyApps();
       } finally {
         submit.disabled = false;
