@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/**'
       - 'web/public/**'
       - '.github/workflows/android-apk.yml'
   workflow_dispatch:
@@ -39,6 +40,9 @@ jobs:
           npx cap init TYPOON com.peoplestore.app --web-dir=www
           npx cap add android
           npx cap sync android
+
+      - name: Install TYPOON launcher icon
+        run: python3 scripts/typoon-icon.py
 
       - name: Build APK
         run: |
